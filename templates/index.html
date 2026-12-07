@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phishing URL / Email Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Phishing URL / Email Checker</h1>
+      <p class="sub">Paste a link or an email. The checker looks for common phishing signs and explains what it found.
+        It never opens the link, so it is safe to paste suspicious ones.</p>
+    </header>
+
+    <form method="post">
+      <label for="text">URL or email text</label>
+      <textarea id="text" name="text" rows="8" placeholder="e.g. http://paypa1-secure-login.xyz/verify" required>{{ text }}</textarea>
+      <div class="row">
+        <button type="submit">Check</button>
+        <span class="hint">Try an example:</span>
+        {% for ex in examples %}
+          <button type="button" class="example" data-text="{{ ex }}">{{ loop.index }}</button>
+        {% endfor %}
+      </div>
+    </form>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if result %}
+      <section class="result {{ result.level }}">
+        <div class="score">
+          <span class="badge">{{ result.level | upper }} RISK</span>
+          <span>Score: <strong>{{ result.score }}</strong></span>
+          <span class="kind">Checked as: {{ 'a URL' if result.kind == 'url' else ('email text' if result.kind == 'email' else 'nothing') }}</span>
+        </div>
+        <p class="message">{{ result.message }}</p>
+        {% if result.findings %}
+          <h2>Why</h2>
+          <ul>
+            {% for points, reason in result.findings %}
+              <li><span class="pts">+{{ points }}</span> {{ reason }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    <footer>
+      Made by Jishnu Jayachandran · A learning project. It can miss new tricks, so always verify with the real company.
+    </footer>
+  </main>
+
+  <script>
+    document.querySelectorAll(".example").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.getElementById("text").value = b.dataset.text;
+      });
+    });
+  </script>
+</body>
+</html>
